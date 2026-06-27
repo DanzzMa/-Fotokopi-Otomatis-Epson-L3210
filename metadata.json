@@ -1,0 +1,6 @@
+{
+  "name": "KTP Auto Copier Studio",
+  "description": "Aplikasi cetak massal dan tata letak otomatis fotokopi KTP dalam 1 kertas A4 khusus pengguna Epson L3210 dan printer rumahan.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

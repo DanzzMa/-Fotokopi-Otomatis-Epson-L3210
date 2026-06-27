@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Upload, Camera, RotateCw, Trash2, Sliders, Sun, Contrast, Layers } from 'lucide-react';
+import { Upload, Camera, RotateCw, Trash2, Sliders, Sun, Contrast, Layers, Scissors, Sparkles } from 'lucide-react';
 import { ColorMode, KTPImageState } from '../types';
 
 interface UploadControlsProps {
@@ -20,6 +20,8 @@ interface UploadControlsProps {
   threshold: number;
   onChangeThreshold: (val: number) => void;
   onOpenCamModal: (target: 'front' | 'back') => void;
+  onAutoCrop: (target: 'front' | 'back') => void;
+  onOpenCropModal: (target: 'front' | 'back') => void;
 }
 
 export const UploadControls: React.FC<UploadControlsProps> = ({
@@ -40,6 +42,8 @@ export const UploadControls: React.FC<UploadControlsProps> = ({
   threshold,
   onChangeThreshold,
   onOpenCamModal,
+  onAutoCrop,
+  onOpenCropModal,
 }) => {
   const frontInputRef = useRef<HTMLInputElement>(null);
   const backInputRef = useRef<HTMLInputElement>(null);
@@ -70,13 +74,26 @@ export const UploadControls: React.FC<UploadControlsProps> = ({
               <div className="relative rounded-lg overflow-hidden border border-slate-300 shadow-sm max-h-[120px]">
                 <img src={frontState.processedSrc} alt="KTP Depan" className="object-contain h-28 w-auto" />
               </div>
-              <div className="flex gap-2 mt-3 w-full justify-center">
+              <div className="flex flex-wrap gap-1.5 mt-3 w-full justify-center">
+                <button
+                  onClick={() => onAutoCrop('front')}
+                  className="px-2 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer shadow-sm"
+                  title="Potong background otomatis"
+                >
+                  <Sparkles className="w-3.5 h-3.5" /> Auto-Crop
+                </button>
+                <button
+                  onClick={() => onOpenCropModal('front')}
+                  className="px-2 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-medium flex items-center gap-1 cursor-pointer"
+                >
+                  <Scissors className="w-3.5 h-3.5" /> Potong
+                </button>
                 <button
                   onClick={onRotateFront}
                   className="p-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-700 text-xs flex items-center gap-1 cursor-pointer"
                   title="Putar 90 derajat"
                 >
-                  <RotateCw className="w-3.5 h-3.5" /> Putar
+                  <RotateCw className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => frontInputRef.current?.click()}
@@ -124,12 +141,26 @@ export const UploadControls: React.FC<UploadControlsProps> = ({
               <div className="relative rounded-lg overflow-hidden border border-slate-300 shadow-sm max-h-[120px]">
                 <img src={backState.processedSrc} alt="KTP Belakang" className="object-contain h-28 w-auto" />
               </div>
-              <div className="flex gap-2 mt-3 w-full justify-center">
+              <div className="flex flex-wrap gap-1.5 mt-3 w-full justify-center">
+                <button
+                  onClick={() => onAutoCrop('back')}
+                  className="px-2 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold flex items-center gap-1 cursor-pointer shadow-sm"
+                  title="Potong background otomatis"
+                >
+                  <Sparkles className="w-3.5 h-3.5" /> Auto-Crop
+                </button>
+                <button
+                  onClick={() => onOpenCropModal('back')}
+                  className="px-2 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-medium flex items-center gap-1 cursor-pointer"
+                >
+                  <Scissors className="w-3.5 h-3.5" /> Potong
+                </button>
                 <button
                   onClick={onRotateBack}
                   className="p-1.5 bg-slate-200 hover:bg-slate-300 rounded-lg text-slate-700 text-xs flex items-center gap-1 cursor-pointer"
+                  title="Putar 90 derajat"
                 >
-                  <RotateCw className="w-3.5 h-3.5" /> Putar
+                  <RotateCw className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => backInputRef.current?.click()}

@@ -89,16 +89,16 @@ export const PaperPreviewA4: React.FC<PaperPreviewA4Props> = ({
                 >
                   {/* Bagian Depan */}
                   <div
-                    className={`w-full ${cardAspectRatio} relative bg-slate-100 flex items-center justify-center overflow-hidden ${
+                    className={`w-full ${cardAspectRatio} relative bg-white print:bg-white flex items-center justify-center overflow-hidden ${
                       settings.showCutLines
-                        ? 'border border-dashed border-slate-400 shadow-none'
-                        : 'border border-slate-200 shadow-sm'
+                        ? 'border border-dashed border-slate-300 print:border-slate-300 shadow-none'
+                        : 'border border-slate-200 print:border-none shadow-sm'
                     }`}
                   >
                     <img
                       src={frontState.processedSrc}
                       alt={`KTP Depan ${idx + 1}`}
-                      className="w-full h-full object-cover select-none"
+                      className="w-full h-full object-contain print:object-contain select-none"
                     />
                     {settings.showCutLines && (
                       <span className="absolute top-1 left-1 bg-white/80 text-[8px] font-mono px-1 rounded text-slate-600 no-print">
@@ -110,16 +110,16 @@ export const PaperPreviewA4: React.FC<PaperPreviewA4Props> = ({
                   {/* Bagian Belakang (Jika mode front-back diaktifkan) */}
                   {settings.layoutMode !== 'front-only' && backState && (
                     <div
-                      className={`w-full ${cardAspectRatio} relative bg-slate-100 flex items-center justify-center overflow-hidden ${
+                      className={`w-full ${cardAspectRatio} relative bg-white print:bg-white flex items-center justify-center overflow-hidden ${
                         settings.showCutLines
-                          ? 'border border-dashed border-slate-400 shadow-none'
-                          : 'border border-slate-200 shadow-sm'
+                          ? 'border border-dashed border-slate-300 print:border-slate-300 shadow-none'
+                          : 'border border-slate-200 print:border-none shadow-sm'
                       }`}
                     >
                       <img
                         src={backState.processedSrc}
                         alt={`KTP Belakang ${idx + 1}`}
-                        className="w-full h-full object-cover select-none"
+                        className="w-full h-full object-contain print:object-contain select-none"
                       />
                     </div>
                   )}

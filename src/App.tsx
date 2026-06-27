@@ -5,8 +5,10 @@ import { GridSelector } from './components/GridSelector';
 import { PaperPreviewA4 } from './components/PaperPreviewA4';
 import { CameraModal } from './components/CameraModal';
 import { PrintGuideModal } from './components/PrintGuideModal';
+import { CropModal } from './components/CropModal';
 import { AppSettings, ColorMode, KTPImageState } from './types';
 import { processKTPImage } from './utils/imageProcessor';
+import { autoDetectAndCropKTP, cropImageDirect } from './utils/autoCrop';
 import { Layers, ShieldAlert, Sparkles, Printer } from 'lucide-react';
 
 export default function App() {
@@ -26,6 +28,10 @@ export default function App() {
   const [backImage, setBackImage] = useState<KTPImageState | null>(null);
 
   const [cameraModal, setCameraModal] = useState<{ isOpen: boolean; target: 'front' | 'back' }>({
+    isOpen: false,
+    target: 'front',
+  });
+  const [cropModal, setCropModal] = useState<{ isOpen: boolean; target: 'front' | 'back' }>({
     isOpen: false,
     target: 'front',
   });
@@ -127,6 +133,52 @@ export default function App() {
     };
   };
 
+  const handleAutoCrop = async (side: 'front' | 'back') => {
+    const currentState = side === 'front' ? frontImage : backImage;
+    if (!currentState) return;
+
+    try {
+      const croppedSrc = await autoDetectAndCropKTP(currentState.originalSrc);
+      const newState = { ...currentState, originalSrc: croppedSrc };
+      const processed = await processKTPImage(
+        croppedSrc,
+        settings.colorMode,
+        newState.brightness,
+        newState.contrast,
+        newState.threshold
+      );
+      newState.processedSrc = processed;
+
+      if (side === 'front') setFrontImage(newState);
+      else setBackImage(newState);
+    } catch {
+      // Abaikan error deteksi tepi
+    }
+  };
+
+  const handleManualCropApply = async (normX: number, normY: number, normW: number, normH: number) => {
+    const currentState = cropModal.target === 'front' ? frontImage : backImage;
+    if (!currentState) return;
+
+    try {
+      const croppedSrc = await cropImageDirect(currentState.originalSrc, normX, normY, normW, normH);
+      const newState = { ...currentState, originalSrc: croppedSrc };
+      const processed = await processKTPImage(
+        croppedSrc,
+        settings.colorMode,
+        newState.brightness,
+        newState.contrast,
+        newState.threshold
+      );
+      newState.processedSrc = processed;
+
+      if (cropModal.target === 'front') setFrontImage(newState);
+      else setBackImage(newState);
+    } catch {
+      // Abaikan error pemotongan
+    }
+  };
+
   const handleSliderChange = async (val: number, type: 'brightness' | 'contrast' | 'threshold') => {
     if (frontImage) {
       const updated = { ...frontImage, [type]: val };
@@ -195,6 +247,8 @@ export default function App() {
               threshold={frontImage?.threshold || 140}
               onChangeThreshold={(val) => handleSliderChange(val, 'threshold')}
               onOpenCamModal={(side) => setCameraModal({ isOpen: true, target: side })}
+              onAutoCrop={(side) => handleAutoCrop(side)}
+              onOpenCropModal={(side) => setCropModal({ isOpen: true, target: side })}
             />
 
             <GridSelector
@@ -248,6 +302,15 @@ export default function App() {
       <PrintGuideModal
         isOpen={isDuplexGuideOpen}
         onClose={() => setIsDuplexGuideOpen(false)}
+      />
+
+      <CropModal
+        isOpen={cropModal.isOpen}
+        imageSrc={(cropModal.target === 'front' ? frontImage?.originalSrc : backImage?.originalSrc) || ''}
+        side={cropModal.target}
+        onClose={() => setCropModal((prev) => ({ ...prev, isOpen: false }))}
+        onApplyCrop={handleManualCropApply}
+        onAutoCrop={() => handleAutoCrop(cropModal.target)}
       />
     </div>
   );
